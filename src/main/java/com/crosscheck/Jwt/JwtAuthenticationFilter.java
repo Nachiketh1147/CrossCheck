@@ -28,6 +28,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private UserDetailsService userDetailsService;
 
+    /**
+     * Skip JWT validation for public endpoints
+     */
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request)
+            throws ServletException {
+
+        String path = request.getServletPath();
+
+        return path.startsWith("/api/auth/login")
+                || path.startsWith("/api/auth/register")
+                || path.startsWith("/api/auth/forgot-password")
+                || path.startsWith("/api/auth/reset-password")
+                || path.startsWith("/swagger-ui")
+                || path.startsWith("/v3/api-docs");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -69,6 +86,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
                     "Invalid JWT Token");
+            return;
+
+        } catch (Exception ex) {
+
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication failed");
             return;
         }
 
